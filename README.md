@@ -27,7 +27,7 @@ A detecção de nomes opera em três camadas:
 2. **Partes do processo** — Detecta nomes após identificadores como RECLAMANTE, RECORRENTE, AUTOR, etc.
 3. **Nomes em caixa alta** — Reconhece sequências de nomes próprios em maiúsculas (padrão comum em peças judiciais).
 
-A base de nomes inclui aproximadamente 200 nomes e sobrenomes brasileiros frequentes (fonte: Censo IBGE). 
+A base de nomes inclui aproximadamente 600 nomes e sobrenomes brasileiros frequentes (fonte: Censo IBGE). 
 
 ## Lista customizada (por documento)
 
