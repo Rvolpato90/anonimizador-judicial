@@ -1,0 +1,611 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Anonimizador de Documentos Judiciais</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background: linear-gradient(135deg, #1e3c72 0%, #2a5298 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+        
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 16px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+            overflow: hidden;
+        }
+        
+        .header {
+            background: linear-gradient(135deg, #1e3c72 0%, #2a5298 100%);
+            color: white;
+            padding: 30px;
+            text-align: center;
+        }
+        
+        .header h1 { font-size: 1.75rem; font-weight: 700; margin-bottom: 8px; }
+        .header p { opacity: 0.9; font-size: 0.95rem; }
+        
+        .version-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            background: rgba(255,255,255,0.15);
+            padding: 6px 14px;
+            border-radius: 20px;
+            margin-top: 12px;
+            font-size: 0.8rem;
+        }
+        
+        .main-content { padding: 30px; }
+        
+        .info-box {
+            background: #e3f2fd;
+            border-left: 4px solid #2196f3;
+            padding: 18px;
+            margin-bottom: 20px;
+            border-radius: 8px;
+        }
+        .info-box h3 { color: #1565c0; margin-bottom: 10px; font-size: 1rem; font-weight: 600; }
+        .info-box ul { margin-left: 20px; color: #424242; font-size: 0.9rem; line-height: 1.8; }
+        .info-box .note {
+            margin-top: 12px; padding-top: 12px;
+            border-top: 1px solid rgba(33, 150, 243, 0.2);
+            color: #666; font-size: 0.85rem;
+        }
+        
+        .custom-list-box {
+            background: #fff8e1;
+            border-left: 4px solid #ffc107;
+            padding: 18px;
+            margin-bottom: 20px;
+            border-radius: 8px;
+        }
+        .custom-list-box h3 { color: #f57c00; margin-bottom: 10px; font-size: 1rem; font-weight: 600; }
+        .custom-list-box p { color: #795548; font-size: 0.9rem; margin-bottom: 12px; }
+        .custom-list-box textarea {
+            width: 100%; height: 100px; padding: 12px;
+            border: 2px solid #ffc107; border-radius: 8px;
+            font-family: 'Courier New', monospace; font-size: 13px;
+            resize: vertical; transition: border-color 0.2s;
+        }
+        .custom-list-box textarea:focus { outline: none; border-color: #f57c00; }
+        .custom-list-box .tip { margin-top: 10px; color: #795548; font-size: 0.8rem; }
+        
+        .textarea-container {
+            display: grid; grid-template-columns: 1fr 1fr;
+            gap: 20px; margin-bottom: 20px;
+        }
+        @media (max-width: 900px) { .textarea-container { grid-template-columns: 1fr; } }
+        
+        .textarea-box { display: flex; flex-direction: column; }
+        .textarea-box label { font-weight: 600; margin-bottom: 10px; color: #2d3748; font-size: 1rem; }
+        .textarea-box textarea {
+            flex: 1; min-height: 400px; padding: 16px;
+            border: 2px solid #e2e8f0; border-radius: 10px;
+            font-family: 'Courier New', monospace; font-size: 13px;
+            line-height: 1.6; resize: vertical;
+            transition: border-color 0.2s, box-shadow 0.2s;
+        }
+        .textarea-box textarea:focus {
+            outline: none; border-color: #2a5298;
+            box-shadow: 0 0 0 3px rgba(42, 82, 152, 0.1);
+        }
+        .textarea-box textarea[readonly] { background: #f8fafc; }
+        
+        .controls {
+            display: flex; gap: 12px; justify-content: center;
+            flex-wrap: wrap; margin-bottom: 25px;
+        }
+        .btn {
+            padding: 12px 24px; border: none; border-radius: 10px;
+            font-size: 0.95rem; font-weight: 600; cursor: pointer;
+            transition: all 0.2s; display: inline-flex;
+            align-items: center; gap: 8px; font-family: 'Inter', sans-serif;
+        }
+        .btn-primary {
+            background: linear-gradient(135deg, #1e3c72 0%, #2a5298 100%);
+            color: white;
+        }
+        .btn-primary:hover { transform: translateY(-2px); box-shadow: 0 8px 20px rgba(30, 60, 114, 0.4); }
+        .btn-secondary { background: #f1f5f9; color: #475569; }
+        .btn-secondary:hover { background: #e2e8f0; }
+        .btn-success {
+            background: linear-gradient(135deg, #059669 0%, #10b981 100%);
+            color: white;
+        }
+        .btn-success:hover { transform: translateY(-2px); box-shadow: 0 8px 20px rgba(16, 185, 129, 0.4); }
+        
+        .stats {
+            display: grid; grid-template-columns: repeat(7, 1fr);
+            gap: 15px; margin-bottom: 20px;
+        }
+        @media (max-width: 768px) { .stats { grid-template-columns: repeat(3, 1fr); } }
+        @media (max-width: 500px) { .stats { grid-template-columns: repeat(2, 1fr); } }
+        
+        .stat-card {
+            background: linear-gradient(135deg, #f8fafc 0%, #f1f5f9 100%);
+            padding: 18px; border-radius: 12px; text-align: center;
+            border: 2px solid #e2e8f0; transition: transform 0.2s, border-color 0.2s;
+        }
+        .stat-card:hover { transform: translateY(-2px); border-color: #2a5298; }
+        .stat-value { font-size: 2.25rem; font-weight: 700; color: #1e3c72; display: block; line-height: 1; }
+        .stat-label { font-size: 0.8rem; color: #64748b; margin-top: 8px; font-weight: 500; }
+        
+        .database-info {
+            background: #f0fdf4; border: 1px solid #86efac; border-radius: 10px;
+            padding: 15px 20px; margin-bottom: 20px;
+            display: flex; align-items: center; gap: 12px;
+        }
+        .database-info .icon { font-size: 1.5rem; }
+        .database-info .text { flex: 1; }
+        .database-info .text strong { color: #166534; display: block; margin-bottom: 2px; }
+        .database-info .text span { color: #4ade80; font-size: 0.85rem; }
+        .database-info .count {
+            background: #166534; color: white; padding: 8px 16px;
+            border-radius: 20px; font-weight: 600; font-size: 0.9rem;
+        }
+        
+        .loading {
+            display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(30, 60, 114, 0.9); z-index: 1000;
+            justify-content: center; align-items: center; flex-direction: column;
+        }
+        .loading.active { display: flex; }
+        .spinner {
+            width: 50px; height: 50px;
+            border: 4px solid rgba(255,255,255,0.3);
+            border-top-color: white; border-radius: 50%;
+            animation: spin 1s linear infinite;
+        }
+        @keyframes spin { to { transform: rotate(360deg); } }
+        .loading p { color: white; margin-top: 15px; font-size: 1rem; }
+        
+        .footer {
+            text-align: center; padding: 20px 30px; color: #64748b;
+            font-size: 0.85rem; border-top: 1px solid #e2e8f0; background: #f8fafc;
+        }
+        .footer strong { color: #1e3c72; }
+        
+        .toast {
+            position: fixed; bottom: 30px; right: 30px; background: #1e3c72;
+            color: white; padding: 16px 24px; border-radius: 10px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.3);
+            transform: translateY(100px); opacity: 0;
+            transition: all 0.3s ease; z-index: 1001; max-width: 350px;
+        }
+        .toast.show { transform: translateY(0); opacity: 1; }
+        .toast.success { background: #059669; }
+        .toast.error { background: #dc2626; }
+    </style>
+</head>
+<body>
+    <div class="loading" id="loading">
+        <div class="spinner"></div>
+        <p>Processando anonimização...</p>
+    </div>
+    
+    <div class="toast" id="toast"></div>
+    
+    <div class="container">
+        <div class="header">
+            <h1>Anonimizador de Documentos Judiciais</h1>
+            <p>Desenvolvido por Renata Volpato — Versão 8.0 Standalone</p>
+            <div class="version-badge">
+                <span>&#x1f512;</span>
+                <span>Processamento 100% local — nenhum dado sai do seu navegador</span>
+            </div>
+        </div>
+        
+        <div class="main-content">
+            <div class="database-info">
+                <span class="icon">&#x1f4da;</span>
+                <div class="text">
+                    <strong>Base de Nomes Brasileiros</strong>
+                    <span>Fonte: Censo IBGE — nomes e sobrenomes mais frequentes</span>
+                </div>
+                <div class="count" id="totalNomes">carregando...</div>
+            </div>
+            
+            <div class="info-box">
+                <h3>&#x1f4cb; Dados que serão anonimizados automaticamente:</h3>
+                <ul>
+                    <li><strong>NOMES de pessoas físicas</strong> → [NOME_PROTEGIDO]</li>
+                    <li><strong>CPF</strong> → [CPF_PROTEGIDO]</li>
+                    <li><strong>RG</strong> → [RG_PROTEGIDO]</li>
+                    <li><strong>OAB</strong> → [OAB_PROTEGIDO]</li>
+                    <li><strong>ENDEREÇOS completos</strong> → [ENDERECO_PROTEGIDO]</li>
+                    <li><strong>E-MAILS</strong> → [EMAIL_PROTEGIDO]</li>
+                    <li><strong>TELEFONES</strong> → [TELEFONE_PROTEGIDO]</li>
+                </ul>
+                <p class="note">
+                    &#x26a0;&#xfe0f; <strong>NÃO serão anonimizados:</strong> CNPJ, nomes de empresas, datas, valores monetários, números de processos
+                </p>
+            </div>
+            
+            <div class="custom-list-box">
+                <h3>&#x1f4dd; Lista Customizada de Dados Sensíveis (Opcional)</h3>
+                <p>Adicione qualquer informação sensível específica deste documento (nomes raros, códigos, termos específicos — um por linha):</p>
+                <textarea id="listaCustomizada" 
+                    placeholder="Exemplo:&#10;Maria Silva&#10;Pedro Santos&#10;ABC1234&#10;Termo específico X"></textarea>
+                <p class="tip">&#x1f4a1; <strong>Dica:</strong> Adicione nomes, apelidos ou termos sensíveis que não estejam na base padrão. Estes serão marcados como [DADO_PROTEGIDO].</p>
+            </div>
+            
+            <div class="textarea-container">
+                <div class="textarea-box">
+                    <label>&#x1f4c4; Texto Original (cole aqui):</label>
+                    <textarea id="textoOriginal" placeholder="Cole aqui o texto do documento judicial para anonimizar..."></textarea>
+                </div>
+                <div class="textarea-box">
+                    <label>&#x2705; Texto Anonimizado (resultado):</label>
+                    <textarea id="textoAnonimizado" readonly placeholder="O texto anonimizado aparecerá aqui..."></textarea>
+                </div>
+            </div>
+            
+            <div class="controls">
+                <button class="btn btn-primary" onclick="anonimizar()">
+                    <span>&#x1f50d;</span><span>Anonimizar</span>
+                </button>
+                <button class="btn btn-success" onclick="copiar()">
+                    <span>&#x1f4cb;</span><span>Copiar Resultado</span>
+                </button>
+                <button class="btn btn-secondary" onclick="limpar()">
+                    <span>&#x1f5d1;&#xfe0f;</span><span>Limpar</span>
+                </button>
+            </div>
+            
+            <div class="stats">
+                <div class="stat-card"><span class="stat-value" id="stat-nomes">0</span><div class="stat-label">Nomes</div></div>
+                <div class="stat-card"><span class="stat-value" id="stat-cpf">0</span><div class="stat-label">CPF</div></div>
+                <div class="stat-card"><span class="stat-value" id="stat-rg">0</span><div class="stat-label">RG</div></div>
+                <div class="stat-card"><span class="stat-value" id="stat-oab">0</span><div class="stat-label">OAB</div></div>
+                <div class="stat-card"><span class="stat-value" id="stat-enderecos">0</span><div class="stat-label">Endereços</div></div>
+                <div class="stat-card"><span class="stat-value" id="stat-emails">0</span><div class="stat-label">E-mails</div></div>
+                <div class="stat-card"><span class="stat-value" id="stat-telefones">0</span><div class="stat-label">Telefones</div></div>
+            </div>
+        </div>
+        
+        <div class="footer">
+            <p>Desenvolvido por <strong>Renata Volpato</strong> | Processamento 100% local (dados não são enviados a nenhum servidor)</p>
+        </div>
+    </div>
+
+    <script>
+    // ========================================
+    // BASE DE NOMES BRASILEIROS EXPANDIDA
+    // Fonte: IBGE Censo 2022 — Top frequências
+    // + Sobrenomes brasileiros mais comuns
+    // ========================================
+    
+    const NOMES_MASCULINOS = [
+        'JOSE','JOAO','ANTONIO','FRANCISCO','CARLOS','PAULO','PEDRO','LUCAS','LUIZ','MARCOS',
+        'LUIS','GABRIEL','RAFAEL','DANIEL','MARCELO','BRUNO','EDUARDO','FELIPE','RODRIGO','FABIO',
+        'FERNANDO','GUSTAVO','ANDRE','MAURICIO','RICARDO','ROBERTO','SERGIO','THIAGO','DIEGO','ALESSANDRO',
+        'ALEX','CESAR','LEANDRO','LEONARDO','VITOR','HENRIQUE','MATEUS','GUILHERME','RENAN','CAIO',
+        'IGOR','VINICIUS','ERICK','MURILO','JULIO','AUGUSTO','NELSON','NILTON','WAGNER','FABIANO',
+        'RONALDO','ANDERSON','EDSON','CLAUDIO','WILLIAN','LUCIANO','JEFFERSON','SAMUEL','MAURO','ADRIANO',
+        'ROGERIO','DAVIDSON','DOUGLAS','EMERSON','EVERTON','JEAN','JONATHAN','CRISTIANO','DENIS','ELIAS',
+        'GERSON','HUMBERTO','IVAN','JAIR','JAIRO','WESLEY','TIAGO','WALTER','YURI','ALEXSANDRO',
+        'MATHEUS','MIGUEL','ARTHUR','DAVI','BERNARDO','HEITOR','THEO','LORENZO','NOAH','NICOLAS',
+        'ENZO','JOAQUIM','SAMUEL','BENJAMIN','LEVI','GAEL','RAVI','ANTHONY','VALENTIM','TOMAS',
+        'BENICIO','PIETRO','VICENTE','CALEB','ISAAC','CECILIO','NOAH','MARTIN','RAUL','OTAVIO',
+        'MANOEL','MANUEL','SEVERINO','RAIMUNDO','BENEDITO','GERALDO','SEBASTIAO','VALDIR','ADEMIR','ADEMAR',
+        'ADERBAL','ADILSON','ADRIANO','AGENOR','AGNALDO','AGOSTINHO','AILTON','AIRTON','ALAIR','ALBERT',
+        'ALBERTO','ALCEU','ALCIDES','ALDO','ALEXANDRE','ALFREDO','ALOISIO','ALVARO','ALVES','AMARILDO',
+        'AMILTON','AMILCAR','ANSELMO','ARTUR','ATILIO','BALTAZAR','BENEDICTO','BENTO','BOLIVAR','CAETANO',
+        'CANDIDO','CICERO','CLEBER','CLEITON','CLEMENTE','CLODOALDO','CRISTOVAO','DAMIAO','DANILO','DARIO',
+        'DEIVID','DEMETRIO','DENILSON','DIRCEU','DOMINGOS','DONIZETE','DORIVAL','DURVAL','EDMAR','EDMILSON',
+        'EDMUNDO','EDVALDO','ELIEZER','ELISEU','ELOIZIO','EMANOEL','EMANUEL','ENEAS','ERNESTO','ERALDO',
+        'ERIVALDO','EUCLIDES','EUGENIO','EUSTAQUIO','EVARISTO','EXPEDITO','EZEQUIEL','FABRICIO','FELIX','FLAVIO',
+        'FLORENTINO','FREDERICO','GEOVANI','GERALDO','GILBERTO','GILMAR','GILSON','GIOVANI','GLAUBER','GREGORIO',
+        'HAROLDO','HELIO','HELTON','HERALDO','HERCULES','HERMES','HILTON','HUGO','INACIO','IRINEU',
+        'ISAIAS','ISMAEL','ISRAEL','ITAMAR','IVANILDO','JACINTO','JACKSON','JACOB','JAILSON','JAILTON',
+        'JAIME','JAMES','JANIO','JENILSON','JERONIMO','JHONATAN','JOABE','JONAS','JORGE','JOSAFA',
+        'JOSIAS','JOSUE','JOVANI','JUAREZ','JUCIMAR','JUVENAL','LAERCIO','LAILSON','LAURINDO','LAZARO',
+        'LINDOMAR','LUAN','LUCIO','LUZIOMAR','MANOELVALDO','MARCIO','MARIO','MARTIN','MAXIMILIANO','MOACIR',
+        'MOISES','NATAN','NERI','NESTOR','NETO','NEWTON','NIVALDO','NOEL','ODILON','ODAIR',
+        'OLAVO','OMAR','ONOFRE','ORLANDO','OSVALDO','OZIEL','PASCOAL','PATRICIO','PAULINO','PLINIO',
+        'RAFAEL','RAMIRO','RAMON','RANGEL','RAUL','REGINALDO','REINALDO','RENATO','RIVALDO','ROBSON',
+        'ROMARIO','ROMERO','ROMEU','RONEI','RUBENS','RUBEN','SALOMAO','SANDRO','SAULO','SILVANO',
+        'SILVIO','SILAS','SIRLEI','SOCORRO','TADEU','TELMO','TEODORO','TOBIAS','UBIRATAN','ULISSES',
+        'VAGNER','VALDEMAR','VALDINEI','VALENTINO','VALTER','VANDERLEI','VANDERLEY','VENANCIO','VICENTE','VILMAR',
+        'VILSON','WANDER','WANDERLEY','WASHINGTON','WENCESLAU','WILLIAM','WILSON','WLADIMIR','ZACARIAS','ZENILDO'
+    ];
+    
+    const NOMES_FEMININOS = [
+        'MARIA','ANA','FRANCISCA','ANTONIA','ADRIANA','JULIANA','MARCIA','FERNANDA','PATRICIA','ALINE',
+        'SANDRA','CAMILA','AMANDA','BRUNA','JESSICA','LETICIA','JULIA','LUCIANA','VANESSA','MARIANA',
+        'GABRIELA','BEATRIZ','LARISSA','TATIANA','SILVIA','MONICA','MICHELE','RENATA','CRISTINA','SABRINA',
+        'CARLA','ROSANGELA','DENISE','SIMONE','ELIANE','CLAUDIA','VERA','ROSA','TEREZINHA','APARECIDA',
+        'HELENA','ALICE','LAURA','VALENTINA','SOPHIA','ISABELA','MANUELA','HELOISA','LUIZA','LIVIA',
+        'LORENA','GIOVANNA','MARIA EDUARDA','ISADORA','CECILIA','MARINA','LUANA','RAFAELA','BIANCA','VITORIA',
+        'RAQUEL','PRISCILA','CAROLINA','DEBORA','DANIELA','VIVIANE','ANGELA','ANDREIA','ELAINE','FABIANA',
+        'IVONE','JOANA','JOSEFA','JUSSARA','KELLY','LILIAN','LOURDES','LUZIA','MADALENA','MARGARETE',
+        'MARGARIDA','MARLENE','MARTA','MIRIAM','NATALIA','NEUSA','NILDA','ODETE','PALMIRA','PAULA',
+        'PENHA','REGINA','ROSELI','ROSANA','ROSELAINE','ROSEANE','ROSEMARY','RUTH','SELMA','SHEILA',
+        'SOCORRO','SOLANGE','SONIA','SORAIA','SUELI','SUZANA','TANIA','TELMA','TEREZA','VALDETE',
+        'VALERIA','VANIA','VILMA','ZELIA','ZILMA','ZILDA','ZORAIDE','ZUILA','ZULEICA','ZULEIDE',
+        'ESTER','ELISA','EMILIA','ERICA','EUGENIA','EVA','EVELYN','FATIMA','FLAVIA','GERALDA',
+        'GISELE','GLAUCIA','GLORIA','GRACE','GRACA','HELENITA','IARA','ILMA','INES','IRENE',
+        'IRIS','IVANA','JANAINA','JANE','JAQUELINE','JOELMA','JOSIANE','KATIA','KEILA','KESIA',
+        'LAIS','LEILA','LENITA','LEONOR','LIDIA','LILIA','LINDAURA','LINDALVA','LUCELIA','LUCIA',
+        'LUCIENE','LUCIMEIRE','LUISA','LURDES','MAFALDA','MAGALI','MAGDA','MAIRA','MARCELA','MARCIA',
+        'MARILENE','MARILZA','MARLUCE','MAURA','MAYARA','MERCIA','MILENA','MIRELA','NADIA','NADIR',
+        'NAIR','NANCY','NEIDE','NELI','NEREIDA','NEUZA','NICOLLE','NOEMIA','NORMA','ODALIA',
+        'OLGA','OLIVIA','ORLANDA','OZANA','PALOMA','PAOLA','PEDRINA','PERPETUA','RAIMUNDA','REBECA',
+        'REGIANE','REJANE','ROBERTA','ROSILENE','ROSILDA','RUBIA','SAMARA','SILVANA','STEPHANIE','SUELY',
+        'TALITA','TAMARA','TATIANE','THAIS','VALDIRENE','VALQUIRIA','VANDA','WANDERLEA','YARA','ZENAIDE'
+    ];
+    
+    const SOBRENOMES = [
+        // Top 50 Censo IBGE 2022
+        'SILVA','SANTOS','OLIVEIRA','SOUZA','RODRIGUES','FERREIRA','ALVES','PEREIRA','LIMA','GOMES',
+        'COSTA','RIBEIRO','MARTINS','CARVALHO','ALMEIDA','LOPES','SOARES','FERNANDES','VIEIRA','BARBOSA',
+        'ROCHA','DIAS','NASCIMENTO','ARAUJO','MELO','CARDOSO','REIS','CASTRO','PINTO','TEIXEIRA',
+        'FREITAS','MENDES','CAVALCANTI','MONTEIRO','NUNES','MOREIRA','RAMOS','AZEVEDO','CAMPOS','MIRANDA',
+        'MACHADO','MORAES','CORREIA','BORGES','MARQUES','DUARTE','MEDEIROS','FARIAS','VARGAS','ANDRADE',
+        // Sobrenomes frequentes adicionais
+        'AGUIAR','ALBUQUERQUE','ALENCAR','AMORIM','ANTUNES','ASSIS','AVILA','BAPTISTA','BARRETO','BARROS',
+        'BASTOS','BITTENCOURT','BRAGA','BRITO','BUENO','CABRAL','CALDEIRA','CAMARGO','CAMILO','CAMACHO',
+        'CHAGAS','CHAVES','COELHO','CONCEICAO','CORDEIRO','COUTINHO','CUNHA','DANTAS','DOMINGUES','DORNELES',
+        'DRUMOND','DUTRA','ESCOBAR','ESTEVES','EVANGELISTA','FARIA','FELIX','FIGUEIREDO','FLORES','FOGACA',
+        'FONSECA','FRANCO','FURTADO','GALVAO','GARCIA','GIL','GODOY','GONCALVES','GONZAGA','GOULART',
+        'GOUVEIA','GUEDES','GUIMARAES','GUTERRES','HERNANDES','HILARIO','IBRAHIM','JESUS','JORDAO','LACERDA',
+        'LEAL','LEITE','LESSA','MACEDO','MACIEL','MAGALHAES','MAIA','MALDONADO','MARINHO','MEIRELES',
+        'MELLO','MENEZES','MESQUITA','MODESTO','MORAIS','MOURA','MUNIZ','NEVES','NOBREGA','NOGUEIRA',
+        'NOVAES','ORNELAS','PACHECO','PADILHA','PAIVA','PAZ','PEIXOTO','PERES','PILAR','PIMENTA',
+        'PINHEIRO','PIRES','PORTO','PORTELA','QUEIROZ','QUINTANA','RAMIRES','REBELO','RESENDE','REZENDE',
+        'ROSA','SALES','SALGADO','SAMPAIO','SANCHES','SANTANA','SANTIAGO','SARMENTO','SIQUEIRA','SILVEIRA',
+        'TAVARES','TAVEIRA','TELES','TORRES','TRINDADE','VASCONCELOS','VEIGA','VELOSO','VIANA','VIDAL',
+        'VILELA','XAVIER','XIMENES','ZANETTE','ZAGANELLI',
+        // Conectivos comuns em sobrenomes (para não serem confundidos com nomes)
+        'JUNIOR','FILHO','NETO','SOBRINHO','SEGUNDO','TERCEIRO'
+    ];
+    
+    // Set unificado para busca O(1)
+    const NOMES_BRASILEIROS = new Set([
+        ...NOMES_MASCULINOS,
+        ...NOMES_FEMININOS,
+        ...SOBRENOMES
+    ]);
+    
+    // ========================================
+    // INICIALIZAÇÃO
+    // ========================================
+    
+    document.addEventListener('DOMContentLoaded', function() {
+        document.getElementById('totalNomes').textContent = NOMES_BRASILEIROS.size + ' nomes';
+    });
+    
+    // ========================================
+    // PADRÕES DE DETECÇÃO
+    // ========================================
+    
+    const PADROES = {
+        cpf: /\b\d{3}\.\d{3}\.\d{3}-\d{2}\b/g,
+        rg: /\b(?:RG\s*(?:n[ºo°]\.?\s*)?)?(\d{1,2}\.?\d{3}\.?\d{3}-?[0-9X])\b/gi,
+        oab: /\bOAB[\s\/-]*(?:AC|AL|AP|AM|BA|CE|DF|ES|GO|MA|MT|MS|MG|PA|PB|PR|PE|PI|RJ|RN|RS|RO|RR|SC|SP|SE|TO)?[\s\/-]*(?:n[ºo°]\.?\s*)?\d+\b/gi,
+        email: /\b[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}\b/g,
+        telefone: /\b\(?\d{2}\)?\s*\d{4,5}-?\d{4}\b/g,
+        endereco: /\b(?:Rua|Av\.|Avenida|Alameda|Praça|Travessa|Rod\.|Rodovia)\s+[A-ZÀ-Ú][^,\n]{5,50},\s*(?:n[ºo°]\.?\s*)?\d+(?:\s*,\s*[^,\n]+(?:\s*,\s*[^,\n]+)?)?/gi
+    };
+    
+    let estatisticas = {
+        nomes: 0, cpf: 0, rg: 0, oab: 0,
+        enderecos: 0, emails: 0, telefones: 0, customizados: 0
+    };
+    
+    // ========================================
+    // FUNÇÕES PRINCIPAIS
+    // ========================================
+    
+    function normalizarTexto(texto) {
+        return texto.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toUpperCase().trim();
+    }
+    
+    function anonimizar() {
+        const textoOriginal = document.getElementById('textoOriginal').value;
+        if (!textoOriginal.trim()) {
+            showToast('Por favor, insira um texto para anonimizar.', 'error');
+            return;
+        }
+        
+        document.getElementById('loading').classList.add('active');
+        
+        setTimeout(function() {
+            try {
+                estatisticas = { nomes: 0, cpf: 0, rg: 0, oab: 0, enderecos: 0, emails: 0, telefones: 0, customizados: 0 };
+                
+                let texto = textoOriginal;
+                
+                // ETAPA 0: Lista customizada (prioridade máxima)
+                texto = processarListaCustomizada(texto);
+                
+                // ETAPA 1: Dados estruturados
+                texto = texto.replace(PADROES.cpf, function() { estatisticas.cpf++; return '[CPF_PROTEGIDO]'; });
+                texto = texto.replace(PADROES.rg, function(match) {
+                    if (match.includes('[DADO_PROTEGIDO]')) return match;
+                    estatisticas.rg++; return '[RG_PROTEGIDO]';
+                });
+                texto = texto.replace(PADROES.oab, function(match) {
+                    if (match.includes('[DADO_PROTEGIDO]')) return match;
+                    estatisticas.oab++; return '[OAB_PROTEGIDO]';
+                });
+                texto = texto.replace(PADROES.email, function() { estatisticas.emails++; return '[EMAIL_PROTEGIDO]'; });
+                texto = texto.replace(PADROES.telefone, function() { estatisticas.telefones++; return '[TELEFONE_PROTEGIDO]'; });
+                texto = texto.replace(PADROES.endereco, function() { estatisticas.enderecos++; return '[ENDERECO_PROTEGIDO]'; });
+                
+                // ETAPA 2: Nomes
+                texto = detectarNomes(texto);
+                
+                document.getElementById('textoAnonimizado').value = texto;
+                atualizarEstatisticas();
+                document.getElementById('loading').classList.remove('active');
+                
+                const total = estatisticas.nomes + estatisticas.cpf + estatisticas.rg + 
+                             estatisticas.oab + estatisticas.enderecos + 
+                             estatisticas.emails + estatisticas.telefones + estatisticas.customizados;
+                showToast('Anonimização concluída! ' + total + ' itens protegidos.', 'success');
+                
+            } catch (error) {
+                document.getElementById('loading').classList.remove('active');
+                showToast('Erro ao processar: ' + error.message, 'error');
+                console.error(error);
+            }
+        }, 100);
+    }
+    
+    function processarListaCustomizada(texto) {
+        const listaCustomizada = document.getElementById('listaCustomizada').value;
+        if (!listaCustomizada.trim()) return texto;
+        
+        const termosCustomizados = listaCustomizada.split('\n').map(t => t.trim()).filter(t => t.length > 0);
+        
+        termosCustomizados.forEach(termo => {
+            const termoEscapado = termo.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+            const padraoFlexivel = termoEscapado
+                .replace(/a/gi, '[aàáâãäåāăą]')
+                .replace(/e/gi, '[eèéêëēĕėę]')
+                .replace(/i/gi, '[iìíîïīĭį]')
+                .replace(/o/gi, '[oòóôõöōŏő]')
+                .replace(/u/gi, '[uùúûüūŭů]')
+                .replace(/c/gi, '[cç]')
+                .replace(/n/gi, '[nñ]');
+            
+            const regex = new RegExp('\\b' + padraoFlexivel + '\\b', 'gi');
+            const ocorrencias = (texto.match(regex) || []).length;
+            if (ocorrencias > 0) {
+                texto = texto.replace(regex, '[DADO_PROTEGIDO]');
+                estatisticas.customizados += ocorrencias;
+            }
+        });
+        
+        return texto;
+    }
+    
+    function detectarNomes(texto) {
+        const nomesEncontrados = new Set();
+        
+        // CAMADA 1: Nomes após títulos
+        const regexTitulos = /\b(?:Dr\.|Dra\.|Sr\.|Sra\.|Prof\.|Profª|dona|sr)\s+([A-ZÀÁÂÃÈÉÊÌÍÎÒÓÔÕÙÚÛÇ][a-zàáâãèéêìíîòóôõùúûç]+(?:\s+[A-ZÀÁÂÃÈÉÊÌÍÎÒÓÔÕÙÚÛÇ][a-zàáâãèéêìíîòóôõùúûç]+){0,2})\b/gi;
+        let match;
+        while ((match = regexTitulos.exec(texto)) !== null) {
+            if (match[0].includes('[DADO_PROTEGIDO]') || match[0].includes('[NOME_PROTEGIDO]')) continue;
+            const nomeCompleto = match[1].trim();
+            const palavras = nomeCompleto.split(/\s+/);
+            if (palavras.some(p => NOMES_BRASILEIROS.has(normalizarTexto(p)))) {
+                nomesEncontrados.add(nomeCompleto);
+            }
+        }
+        
+        // CAMADA 2: Partes do processo
+        const regexPartes = /\b(?:RECLAMANTE|RECLAMADA|RECORRENTE|RECORRIDA|AUTOR|RÉ|AUTORA|RÉU|AGRAVANTE|AGRAVADA|IMPETRANTE|IMPETRADO|EXEQUENTE|EXECUTADO):\s*([A-ZÀÁÂÃÈÉÊÌÍÎÒÓÔÕÙÚÛÇ][A-ZÀÁÂÃÈÉÊÌÍÎÒÓÔÕÙÚÛÇ\s]+?)(?=,|\.|CPF|CNPJ|\n)/gi;
+        while ((match = regexPartes.exec(texto)) !== null) {
+            if (match[0].includes('[DADO_PROTEGIDO]') || match[0].includes('[NOME_PROTEGIDO]')) continue;
+            const nomeCompleto = match[1].trim();
+            if (!nomeCompleto.includes('LTDA') && !nomeCompleto.includes('S/A') && 
+                !nomeCompleto.includes('EPP') && !nomeCompleto.includes('EIRELI') &&
+                !nomeCompleto.includes('ME') && !nomeCompleto.includes('EMPRESA')) {
+                const palavras = nomeCompleto.split(/\s+/);
+                if (palavras.filter(p => NOMES_BRASILEIROS.has(normalizarTexto(p))).length >= 2) {
+                    nomesEncontrados.add(nomeCompleto);
+                }
+            }
+        }
+        
+        // CAMADA 3: Nomes em caixa alta
+        const regexCaixaAlta = /\b([A-ZÀÁÂÃÈÉÊÌÍÎÒÓÔÕÙÚÛÇ]{3,}(?:\s+[A-ZÀÁÂÃÈÉÊÌÍÎÒÓÔÕÙÚÛÇ]{3,}){1,3})\b/g;
+        while ((match = regexCaixaAlta.exec(texto)) !== null) {
+            if (match[0].includes('[DADO_PROTEGIDO]') || match[0].includes('[NOME_PROTEGIDO]')) continue;
+            const nomeCompleto = match[1].trim();
+            const palavras = nomeCompleto.split(/\s+/);
+            const naoEhEmpresa = !nomeCompleto.includes('LTDA') && !nomeCompleto.includes('S/A') && 
+                                 !nomeCompleto.includes('EPP') && !nomeCompleto.includes('EIRELI') && 
+                                 !nomeCompleto.includes('CENTRAL') && !nomeCompleto.includes('FIBRAS') &&
+                                 !nomeCompleto.includes('EMPRESA') && !nomeCompleto.includes('COMERCIO') &&
+                                 !nomeCompleto.includes('INDUSTRIA') && !nomeCompleto.includes('SERVICOS');
+            const palavrasConhecidas = palavras.filter(p => NOMES_BRASILEIROS.has(normalizarTexto(p)));
+            if (naoEhEmpresa && palavrasConhecidas.length >= 2 && palavras.length >= 2 && palavras.length <= 4) {
+                nomesEncontrados.add(nomeCompleto);
+            }
+        }
+        
+        // Substituir (mais longo primeiro)
+        const nomesOrdenados = Array.from(nomesEncontrados).sort((a, b) => b.length - a.length);
+        nomesOrdenados.forEach(nome => {
+            const nomeFlexivel = nome
+                .replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
+                .replace(/a/gi, '[aàáâãäåāăą]')
+                .replace(/e/gi, '[eèéêëēĕėę]')
+                .replace(/i/gi, '[iìíîïīĭį]')
+                .replace(/o/gi, '[oòóôõöōŏő]')
+                .replace(/u/gi, '[uùúûüūŭů]')
+                .replace(/c/gi, '[cç]')
+                .replace(/n/gi, '[nñ]');
+            const regex = new RegExp('\\b' + nomeFlexivel + '\\b', 'gi');
+            const ocorrencias = (texto.match(regex) || []).length;
+            if (ocorrencias > 0) {
+                texto = texto.replace(regex, '[NOME_PROTEGIDO]');
+                estatisticas.nomes += ocorrencias;
+            }
+        });
+        
+        return texto;
+    }
+    
+    function atualizarEstatisticas() {
+        document.getElementById('stat-nomes').textContent = estatisticas.nomes;
+        document.getElementById('stat-cpf').textContent = estatisticas.cpf;
+        document.getElementById('stat-rg').textContent = estatisticas.rg;
+        document.getElementById('stat-oab').textContent = estatisticas.oab;
+        document.getElementById('stat-enderecos').textContent = estatisticas.enderecos;
+        document.getElementById('stat-emails').textContent = estatisticas.emails;
+        document.getElementById('stat-telefones').textContent = estatisticas.telefones;
+    }
+    
+    function copiar() {
+        const textarea = document.getElementById('textoAnonimizado');
+        if (!textarea.value.trim()) { showToast('Não há texto anonimizado para copiar.', 'error'); return; }
+        textarea.select();
+        textarea.setSelectionRange(0, 99999);
+        try {
+            document.execCommand('copy');
+            showToast('Texto copiado para a área de transferência!', 'success');
+        } catch (err) {
+            navigator.clipboard.writeText(textarea.value).then(function() {
+                showToast('Texto copiado para a área de transferência!', 'success');
+            }).catch(function() {
+                showToast('Erro ao copiar. Selecione e copie manualmente.', 'error');
+            });
+        }
+    }
+    
+    function limpar() {
+        document.getElementById('textoOriginal').value = '';
+        document.getElementById('textoAnonimizado').value = '';
+        document.getElementById('listaCustomizada').value = '';
+        estatisticas = { nomes: 0, cpf: 0, rg: 0, oab: 0, enderecos: 0, emails: 0, telefones: 0, customizados: 0 };
+        atualizarEstatisticas();
+        showToast('Campos limpos!', 'success');
+    }
+    
+    function showToast(message, type) {
+        const toast = document.getElementById('toast');
+        toast.textContent = message;
+        toast.className = 'toast ' + (type || '');
+        toast.classList.add('show');
+        setTimeout(function() { toast.classList.remove('show'); }, 3000);
+    }
+    </script>
+</body>
+</html>
